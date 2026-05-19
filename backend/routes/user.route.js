@@ -14,4 +14,18 @@ router.get('/list', async (req, res) => {
   }
 })
 
+router.get('/:id', async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if(!user) {
+      return res.status(400).json({message: 'Not found'})
+    }
+    res.json(user);
+  }
+  catch(error) {
+    console.log(error);
+    res.status(500).json({message: 'Failed to get user by id'});
+  }
+})
+
 export default router;
