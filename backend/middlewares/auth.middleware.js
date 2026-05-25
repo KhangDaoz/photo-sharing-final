@@ -11,10 +11,7 @@ export function verifyToken(req, res, next) {
         res.status(403).json({ message: 'Invalid token'});
       }
       else {
-        req._id = authData._id;
-        req.login_name = authData.login_name;
-        req.first_name = authData.first_name;
-        req.last_name = authData.last_name; 
+        req.user = authData;
         next();
       }
     })

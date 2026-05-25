@@ -61,4 +61,48 @@ router.get('/photosOfUser/:id', verifyToken, async (req, res) => {
   }
 });
 
+router.post('/commentsOfPhoto/:photo_id', verifyToken, async(req, res) => {
+  const photo_id = req.params.photo_id;
+  const comment = req.body.comment;
+
+  if (!comment || !comment.trim()) {
+    return res.status(400).json({ error: "Comment cannot be empty" });
+  }
+
+  try {
+    const photo = await Photo.findById(photo_id);
+    if (!photo) {
+      return res.status(404).json({ error: "Photo not found" });
+    }
+
+    const newComment = {
+      comment: comment.trim(),
+      date_time: new Date(),
+      user_id: req.user._id
+    }
+
+    photo.comments.push(newComment);
+    await photo.save();
+
+    // Return the new comment with user info
+    const user = await User.findById(req.user._id, { password: 0, login_name: 0 });
+    const savedComment = photo.comments[photo.comments.length - 1];
+
+    res.status(201).json({
+      _id: savedComment._id,
+      comment: savedComment.comment,
+      date_time: savedComment.date_time,
+      user: {
+        _id: user._id,
+        first_name: user.first_name,
+        last_name: user.last_name,
+      },
+    });
+  }
+  catch(error) {
+    console.log(error.message);
+    res.status(500).json({message: 'Commnet failed'});
+  }
+});
+
 export default router;
