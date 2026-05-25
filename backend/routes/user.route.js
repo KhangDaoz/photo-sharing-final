@@ -1,6 +1,7 @@
 import express from 'express';
 import User from '../models/user.model.js';
 import bcrypt from 'bcrypt';
+import { verifyToken } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 
@@ -52,7 +53,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.get('/list', async (req, res) => {
+router.get('/list', verifyToken, async (req, res) => {
   try {
     const users = await User.find().select('_id first_name last_name');
     res.json(users);
@@ -63,7 +64,7 @@ router.get('/list', async (req, res) => {
   }
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', verifyToken, async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if(!user) {

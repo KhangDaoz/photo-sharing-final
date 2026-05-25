@@ -2,10 +2,11 @@ import express from 'express';
 import Photo from '../models/photo.model.js';
 import User from '../models/user.model.js';
 import mongoose from 'mongoose';
+import { verifyToken } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 
-router.get('/photosOfUser/:id', async (req, res) => {
+router.get('/photosOfUser/:id', verifyToken, async (req, res) => {
   try {
     const userId = req.params.id;
     const user = await User.findById(userId);
