@@ -2,9 +2,11 @@ import express from 'express';
 import Photo from '../models/photo.model.js';
 import User from '../models/user.model.js';
 import mongoose from 'mongoose';
+import { uploadImages } from '../middlewares/upload.middleware.js';
 import { verifyToken } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
+
 
 router.get('/photosOfUser/:id', verifyToken, async (req, res) => {
   try {
@@ -102,6 +104,35 @@ router.post('/commentsOfPhoto/:photo_id', verifyToken, async(req, res) => {
   catch(error) {
     console.log(error.message);
     res.status(500).json({message: 'Commnet failed'});
+  }
+});
+
+router.post('/new', verifyToken, uploadImages.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file provided' });
+    }
+
+    const newPhoto = new Photo({
+      file_name: req.file.filename,
+      date_time: new Date(),
+      user_id: req.user._id,
+      comments: []
+    });
+
+    await newPhoto.save();
+
+    res.status(201).json({
+      _id: newPhoto._id,
+      file_name: newPhoto.file_name,
+      date_time: newPhoto.date_time,
+      user_id: newPhoto.user_id,
+      comments: [],
+    });
+  }
+  catch(error) {
+    console.log(error.message);
+    res.status(500).json({ message: 'Upload failed' });
   }
 });
 
