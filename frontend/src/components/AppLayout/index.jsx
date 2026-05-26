@@ -1,28 +1,12 @@
 import './styles.css';
 import { Grid } from '@mui/material';
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from '../ProtectedRoute';
-import fetchModel from '../../lib/fetchModelData';
 import { useState } from 'react';
+import LoginRegister from '../LoginRegister';
 
 function AppLayout() {
-  const [user, setUser] = useState('Khang');
-
-  const handleClick = async (e) => {
-    e.preventDefault();
-    try {
-      const data = await fetchModel('/admin/login', {
-        method: 'POST',
-        body: JSON.stringify({
-          login_name: 'khangdao',
-          password: '123456'
-        })
-      });
-      console.log(data);
-    } catch (err) {
-      console.error('API error', err);
-    }
-  }
+  const [user, setUser] = useState(() => localStorage.getItem('authToken'));
 
   return (
     <Grid container spacing={2}>
@@ -37,7 +21,15 @@ function AppLayout() {
           element={
             <Grid size={12}>
               <p>Hello</p>
-              <button onClick={handleClick}>Click</button>
+            </Grid>
+          }
+        />
+
+        <Route
+          path='/login'
+          element={
+            <Grid size={12}>
+              <LoginRegister onLoginSuccess={(data) => setUser(data.token)} />
             </Grid>
           }
         />
@@ -54,15 +46,6 @@ function AppLayout() {
                 <p>Content</p>
               </Grid>
             </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path='/login'
-          element={
-            <Grid size={12}>
-              <p>Trang dang nhap</p>
-            </Grid>
           }
         />
 

@@ -17,7 +17,18 @@ async function fetchModel(url, options = {}) {
     })
     
     if (!response.ok) {
-      const err = new Error(`Request failed: ${response.status}`);
+      let errorText = `Request failed: ${response.status}`;
+      try {
+        const errorBody = await response.json();
+        if (errorBody) {
+          errorText = errorBody.message || errorBody.error || JSON.stringify(errorBody);
+        }
+      } catch (parseErr) {
+        // ignore parse errors and keep default message
+      }
+
+      const err = new Error(errorText);
+      err.status = response.status;
       throw err;
     }
 
