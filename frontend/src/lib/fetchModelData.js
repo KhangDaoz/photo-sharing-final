@@ -1,19 +1,19 @@
-
-const API_BASE = "http://localhost:5001/api";
+const API_BASE = "https://ndrkvt-5001.csb.app/api";
 
 async function fetchModel(url, options = {}) {
-  const token = localStorage.getItem('authToken');
-  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const token = localStorage.getItem("authToken");
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
 
   const headers = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers || {})
+    ...(options.headers || {}),
   };
 
   if (isFormData) {
     delete headers["Content-Type"];
-  } else if (options.body && typeof options.body === 'object') {
+  } else if (options.body && typeof options.body === "object") {
     options.body = JSON.stringify(options.body);
   }
 
@@ -22,7 +22,7 @@ async function fetchModel(url, options = {}) {
       ...options,
       headers,
     });
-    
+
     if (!response.ok) {
       let errorText = `Request failed: ${response.status}`;
       try {
@@ -30,7 +30,8 @@ async function fetchModel(url, options = {}) {
         if (contentType.includes("application/json")) {
           const errorBody = await response.json();
           if (errorBody) {
-            errorText = errorBody.message || errorBody.error || JSON.stringify(errorBody);
+            errorText =
+              errorBody.message || errorBody.error || JSON.stringify(errorBody);
           }
         } else {
           const errorBody = await response.text();
@@ -53,8 +54,7 @@ async function fetchModel(url, options = {}) {
     }
 
     return await response.text();
-  }
-  catch(error) {
+  } catch (error) {
     console.error(`Error fetching ${url}:`, error);
     throw error;
   }

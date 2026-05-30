@@ -69,17 +69,23 @@ function UserPhotos({ refreshTrigger, currentUser }) {
   const handleCommentSubmit = async (photoId) => {
     const commentText = commentTexts[photoId]?.trim();
     if (!commentText) {
-      setCommentErrors((prev) => ({ ...prev, [photoId]: "Comment cannot be empty." }));
+      setCommentErrors((prev) => ({
+        ...prev,
+        [photoId]: "Comment cannot be empty.",
+      }));
       return;
     }
 
     setCommentLoading((prev) => ({ ...prev, [photoId]: true }));
 
     try {
-      const newComment = await fetchModel(`/photos/commentsOfPhoto/${photoId}`, {
-        method: "POST",
-        body: JSON.stringify({ comment: commentText }),
-      });
+      const newComment = await fetchModel(
+        `/photos/commentsOfPhoto/${photoId}`,
+        {
+          method: "POST",
+          body: JSON.stringify({ comment: commentText }),
+        }
+      );
 
       // Update photos state optimistically
       setPhotos((prev) =>
@@ -131,7 +137,14 @@ function UserPhotos({ refreshTrigger, currentUser }) {
 
   // Avatar color based on name
   const getAvatarColor = (name) => {
-    const colors = ["#667eea", "#764ba2", "#f093fb", "#f5576c", "#4facfe", "#43e97b"];
+    const colors = [
+      "#667eea",
+      "#764ba2",
+      "#f093fb",
+      "#f5576c",
+      "#4facfe",
+      "#43e97b",
+    ];
     const idx = (name?.charCodeAt(0) || 0) % colors.length;
     return colors[idx];
   };
@@ -139,7 +152,10 @@ function UserPhotos({ refreshTrigger, currentUser }) {
   let linkToAuthor;
   if (user) {
     linkToAuthor = (
-      <Link to={`/users/${user._id}`} style={{ textDecoration: "none", color: "inherit" }}>
+      <Link
+        to={`/users/${user._id}`}
+        style={{ textDecoration: "none", color: "inherit" }}
+      >
         <Typography variant="subtitle1" fontWeight={700}>
           {`${user.first_name} ${user.last_name}`}
         </Typography>
@@ -181,8 +197,17 @@ function UserPhotos({ refreshTrigger, currentUser }) {
                   }
                   title={linkToAuthor}
                   subheader={
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 0.3 }}>
-                      <AccessTime sx={{ fontSize: 13, color: "text.secondary" }} />
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        mt: 0.3,
+                      }}
+                    >
+                      <AccessTime
+                        sx={{ fontSize: 13, color: "text.secondary" }}
+                      />
                       <Typography variant="caption" color="textSecondary">
                         {formatDate(photo.date_time)}
                       </Typography>
@@ -192,7 +217,7 @@ function UserPhotos({ refreshTrigger, currentUser }) {
 
                 <CardMedia
                   component="img"
-                  image={`http://localhost:5001/images/${photo.file_name}`}
+                  image={`https://ndrkvt-5001.csb.app/images/${photo.file_name}`}
                   alt="Photo"
                   sx={{ maxHeight: 400, objectFit: "cover" }}
                 />
@@ -226,23 +251,45 @@ function UserPhotos({ refreshTrigger, currentUser }) {
                                   flexShrink: 0,
                                 }}
                               >
-                                {getInitials(c.user?.first_name, c.user?.last_name)}
+                                {getInitials(
+                                  c.user?.first_name,
+                                  c.user?.last_name
+                                )}
                               </Avatar>
                               <Box sx={{ flex: 1 }}>
-                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                  }}
+                                >
                                   <Link
                                     to={`/users/${c.user?._id}`}
                                     style={{ textDecoration: "none" }}
                                   >
-                                    <Typography variant="subtitle2" fontWeight={600} color="primary">
-                                      {`${c.user?.first_name || ""} ${c.user?.last_name || ""}`}
+                                    <Typography
+                                      variant="subtitle2"
+                                      fontWeight={600}
+                                      color="primary"
+                                    >
+                                      {`${c.user?.first_name || ""} ${
+                                        c.user?.last_name || ""
+                                      }`}
                                     </Typography>
                                   </Link>
-                                  <Typography variant="caption" color="textSecondary">
+                                  <Typography
+                                    variant="caption"
+                                    color="textSecondary"
+                                  >
                                     {formatDate(c.date_time)}
                                   </Typography>
                                 </Box>
-                                <Typography variant="body2" color="text.primary" sx={{ mt: 0.2 }}>
+                                <Typography
+                                  variant="body2"
+                                  color="text.primary"
+                                  sx={{ mt: 0.2 }}
+                                >
                                   {c.comment}
                                 </Typography>
                               </Box>
@@ -271,7 +318,13 @@ function UserPhotos({ refreshTrigger, currentUser }) {
                           {commentErrors[photo._id]}
                         </Alert>
                       )}
-                      <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          gap: 1,
+                          alignItems: "flex-start",
+                        }}
+                      >
                         <Avatar
                           sx={{
                             width: 32,
@@ -281,12 +334,17 @@ function UserPhotos({ refreshTrigger, currentUser }) {
                             mt: 1,
                           }}
                         >
-                          {getInitials(currentUser?.first_name, currentUser?.last_name)}
+                          {getInitials(
+                            currentUser?.first_name,
+                            currentUser?.last_name
+                          )}
                         </Avatar>
                         <TextField
                           placeholder="Write a comment..."
                           value={commentTexts[photo._id] || ""}
-                          onChange={(e) => handleCommentChange(photo._id, e.target.value)}
+                          onChange={(e) =>
+                            handleCommentChange(photo._id, e.target.value)
+                          }
                           onKeyDown={(e) => {
                             if (e.key === "Enter" && !e.shiftKey) {
                               e.preventDefault();
