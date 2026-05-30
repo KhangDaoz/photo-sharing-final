@@ -13,11 +13,7 @@ import {
   LinearProgress,
   Alert,
 } from "@mui/material";
-import {
-  PhotoCamera,
-  Logout,
-  CloudUpload,
-} from "@mui/icons-material";
+import { PhotoCamera, Logout, CloudUpload } from "@mui/icons-material";
 import { useMatch, useNavigate } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData";
 import "./styles.css";
@@ -25,7 +21,7 @@ import "./styles.css";
 /**
  * TopBar component - displays app name, context info, and auth controls
  */
-function TopBar({ onPhotoUploaded, user, setUser }) {
+function TopBar({ user, setUser }) {
   const photoMatch = useMatch("/photos/:userId");
   const userMatch = useMatch("/users/:userId");
   const [userName, setUserName] = useState("");
@@ -109,7 +105,7 @@ function TopBar({ onPhotoUploaded, user, setUser }) {
       if (fileInputRef.current) fileInputRef.current.value = "";
 
       // Notify parent to refresh photos if on user's photos page
-      if (onPhotoUploaded) onPhotoUploaded(newPhoto);
+      // if (onPhotoUploaded) onPhotoUploaded(newPhoto);
 
       // Navigate to current user's photos
       navigate(`/photos/${user._id}`);
@@ -133,7 +129,11 @@ function TopBar({ onPhotoUploaded, user, setUser }) {
         <Toolbar>
           {/* App name */}
           <PhotoCamera sx={{ mr: 1 }} />
-          <Typography variant="h5" color="inherit" sx={{ flexGrow: 1, fontWeight: 700 }}>
+          <Typography
+            variant="h5"
+            color="inherit"
+            sx={{ flexGrow: 1, fontWeight: 700 }}
+          >
             PhotoShare
           </Typography>
 
@@ -145,7 +145,11 @@ function TopBar({ onPhotoUploaded, user, setUser }) {
           {/* Auth controls */}
           {user ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography variant="body1" color="inherit" sx={{ fontWeight: 500 }}>
+              <Typography
+                variant="body1"
+                color="inherit"
+                sx={{ fontWeight: 500 }}
+              >
                 Hi {user.first_name}!
               </Typography>
               <Button
@@ -156,13 +160,21 @@ function TopBar({ onPhotoUploaded, user, setUser }) {
                 onClick={() => setUploadDialogOpen(true)}
                 sx={{
                   borderColor: "rgba(255,255,255,0.6)",
-                  "&:hover": { borderColor: "white", background: "rgba(255,255,255,0.1)" },
+                  "&:hover": {
+                    borderColor: "white",
+                    background: "rgba(255,255,255,0.1)",
+                  },
                   textTransform: "none",
                 }}
               >
                 Add Photo
               </Button>
-              <IconButton color="inherit" onClick={handleLogout} title="Logout" size="small">
+              <IconButton
+                color="inherit"
+                onClick={handleLogout}
+                title="Logout"
+                size="small"
+              >
                 <Logout />
               </IconButton>
             </Box>
@@ -175,7 +187,12 @@ function TopBar({ onPhotoUploaded, user, setUser }) {
       </AppBar>
 
       {/* Photo Upload Dialog */}
-      <Dialog open={uploadDialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
+      <Dialog
+        open={uploadDialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle sx={{ fontWeight: 700 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <CloudUpload color="primary" />
@@ -211,7 +228,13 @@ function TopBar({ onPhotoUploaded, user, setUser }) {
               onChange={handleFileSelect}
               style={{ display: "none" }}
             />
-            <CloudUpload sx={{ fontSize: 48, color: selectedFile ? "primary.main" : "grey.400", mb: 1 }} />
+            <CloudUpload
+              sx={{
+                fontSize: 48,
+                color: selectedFile ? "primary.main" : "grey.400",
+                mb: 1,
+              }}
+            />
             {selectedFile ? (
               <>
                 <Typography variant="body1" color="primary" fontWeight={600}>
@@ -223,7 +246,11 @@ function TopBar({ onPhotoUploaded, user, setUser }) {
               </>
             ) : (
               <>
-                <Typography variant="body1" color="textSecondary" fontWeight={500}>
+                <Typography
+                  variant="body1"
+                  color="textSecondary"
+                  fontWeight={500}
+                >
                   Click to select a photo
                 </Typography>
                 <Typography variant="caption" color="textSecondary">

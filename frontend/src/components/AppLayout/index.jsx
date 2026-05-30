@@ -14,17 +14,12 @@ function AppLayout() {
     const storedUser = localStorage.getItem("authUser");
     return storedUser ? JSON.parse(storedUser) : null;
   });
-  const [photoRefresh, setPhotoRefresh] = useState(0);
-
-  const handlePhotoUploaded = () => {
-    setPhotoRefresh((prev) => prev + 1);
-  };
 
   return (
     <div>
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <TopBar onPhotoUploaded={handlePhotoUploaded} user={user} setUser={setUser} />
+          <TopBar user={user} setUser={setUser} />
         </Grid>
         <div className="main-topbar-buffer" />
 
@@ -83,7 +78,7 @@ function AppLayout() {
                 </Grid>
                 <Grid item sm={9}>
                   <Paper className="main-grid-item">
-                    <UserPhotos refreshTrigger={photoRefresh} currentUser={user} />
+                    <UserPhotos currentUser={user} />
                   </Paper>
                 </Grid>
               </ProtectedRoute>

@@ -33,7 +33,7 @@ import fetchModel from "../../lib/fetchModelData";
 /**
  * UserPhotos component — displays photos with comments and comment form.
  */
-function UserPhotos({ refreshTrigger, currentUser }) {
+function UserPhotos({ currentUser }) {
   const { userId } = useParams();
   const [user, setUser] = useState(null);
   const [photos, setPhotos] = useState([]);
@@ -59,7 +59,7 @@ function UserPhotos({ refreshTrigger, currentUser }) {
 
   useEffect(() => {
     loadPhotosPage();
-  }, [userId, refreshTrigger]); // eslint-disable-line
+  }, [userId]); // eslint-disable-line
 
   const handleCommentChange = (photoId, value) => {
     setCommentTexts((prev) => ({ ...prev, [photoId]: value }));
