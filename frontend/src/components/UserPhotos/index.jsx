@@ -3,7 +3,7 @@ import { List, Divider, Typography, Grid, Avatar, Card, CardHeader, CardMedia, C
 import { useParams, Link, useNavigate } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData";
 
-function UserPhotos({ currentUser, advancedFeatures }) {
+function UserPhotos({ currentUser, advancedFeatures, onUpdateCounts }) {
   const { userId, photoIndex: photoIndexParam } = useParams();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -46,7 +46,7 @@ function UserPhotos({ currentUser, advancedFeatures }) {
       prev.map((p) => p._id === photoId ? { ...p, comments: [...(p.comments || []), newComment] } : p)
     );
     setCommentTexts((prev) => ({ ...prev, [photoId]: "" }));
-    window.dispatchEvent(new CustomEvent("updateCounts"));
+    if (onUpdateCounts) onUpdateCounts();
   };
 
   const formatDate = (dt) => {

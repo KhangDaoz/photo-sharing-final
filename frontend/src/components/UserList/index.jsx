@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./styles.css";
 import fetchModel from "../../lib/fetchModelData";
 
-function UserList() {
+function UserList({ updateFlag }) {
   const [users, setUsers] = useState([]);
   const [counts, setCounts] = useState({});
   const navigate = useNavigate();
@@ -30,12 +30,7 @@ function UserList() {
     };
     loadUsers();
     loadCounts();
-
-    window.addEventListener("updateCounts", loadCounts);
-    return () => {
-      window.removeEventListener("updateCounts", loadCounts);
-    };
-  }, []);
+  }, [updateFlag]);
 
   return (
     <div>

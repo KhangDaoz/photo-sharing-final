@@ -9,7 +9,7 @@ import { useMatch, useNavigate } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData";
 import "./styles.css";
 
-function TopBar({ user, setUser, advancedFeatures, onAdvancedFeaturesChange }) {
+function TopBar({ user, setUser, advancedFeatures, onAdvancedFeaturesChange, onUpdateCounts }) {
   const photoMatch = useMatch("/photos/:userId/:photoIndex");
   const photoMatchNoIndex = useMatch("/photos/:userId");
   const userMatch = useMatch("/users/:userId");
@@ -63,7 +63,7 @@ function TopBar({ user, setUser, advancedFeatures, onAdvancedFeaturesChange }) {
     formData.append("file", selectedFile);
     try {
       await fetchModel("/photos/new", { method: "POST", body: formData });
-      window.dispatchEvent(new CustomEvent("updateCounts"));
+      if (onUpdateCounts) onUpdateCounts();
       setUploadDialogOpen(false);
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";

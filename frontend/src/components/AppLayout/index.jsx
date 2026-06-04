@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import { Grid, Paper } from "@mui/material";
 import { Route, Routes, Navigate } from "react-router-dom";
 
@@ -16,11 +16,13 @@ function AppLayout() {
     return storedUser ? JSON.parse(storedUser) : null;
   });
 
+  const [updateFlag, setUpdateFlag] = useState(0);
+  const handleUpdateCounts = () => {
+    setUpdateFlag((prev) => prev + 1);
+  };
+
   const [advancedFeatures, setAdvancedFeatures] = useState(false);
-  const handleToggleAdvanced = useCallback(
-    (e) => setAdvancedFeatures(e.target.checked),
-    []
-  );
+  const handleToggleAdvanced = (e) => setAdvancedFeatures(e.target.checked);
 
   return (
     <div>
@@ -31,6 +33,7 @@ function AppLayout() {
             setUser={setUser}
             advancedFeatures={advancedFeatures}
             onAdvancedFeaturesChange={handleToggleAdvanced}
+            onUpdateCounts={handleUpdateCounts}
           />
         </Grid>
         <div className="main-topbar-buffer" />
@@ -51,7 +54,7 @@ function AppLayout() {
               <ProtectedRoute user={user}>
                 <Grid item sm={3}>
                   <Paper className="main-grid-item">
-                    <UserList />
+                    <UserList updateFlag={updateFlag} />
                   </Paper>
                 </Grid>
                 <Grid item sm={9}>
@@ -67,7 +70,7 @@ function AppLayout() {
               <ProtectedRoute user={user}>
                 <Grid item sm={3}>
                   <Paper className="main-grid-item">
-                    <UserList />
+                    <UserList updateFlag={updateFlag} />
                   </Paper>
                 </Grid>
                 <Grid item sm={9}>
@@ -85,7 +88,7 @@ function AppLayout() {
               <ProtectedRoute user={user}>
                 <Grid item sm={3}>
                   <Paper className="main-grid-item">
-                    <UserList />
+                    <UserList updateFlag={updateFlag} />
                   </Paper>
                 </Grid>
                 <Grid item sm={9}>
@@ -93,6 +96,7 @@ function AppLayout() {
                     <UserPhotos
                       currentUser={user}
                       advancedFeatures={advancedFeatures}
+                      onUpdateCounts={handleUpdateCounts}
                     />
                   </Paper>
                 </Grid>
@@ -106,7 +110,7 @@ function AppLayout() {
               <ProtectedRoute user={user}>
                 <Grid item sm={3}>
                   <Paper className="main-grid-item">
-                    <UserList />
+                    <UserList updateFlag={updateFlag} />
                   </Paper>
                 </Grid>
                 <Grid item sm={9}>
