@@ -1,12 +1,7 @@
 import React, { useState } from "react";
-import {
-  Box, TextField, Button, Alert, CircularProgress, Tabs, Tab, Paper,
-} from "@mui/material";
-import { PersonAdd, Login as LoginIcon } from "@mui/icons-material";
+import { Box, TextField, Button, Alert, Tabs, Tab, Paper } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData";
-import "./styles.css";
-
 function TabPanel({ children, value, index }) {
   return value === index ? <div style={{ marginTop: 16 }}>{children}</div> : null;
 }
@@ -14,11 +9,9 @@ function TabPanel({ children, value, index }) {
 function LoginRegister({ onLogin }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState(0);
-
   const [loginForm, setLoginForm] = useState({ login_name: "", password: "" });
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
-
   const [registerForm, setRegisterForm] = useState({
     login_name: "", password: "", confirm_password: "",
     first_name: "", last_name: "", location: "", description: "", occupation: "",
@@ -79,7 +72,7 @@ function LoginRegister({ onLogin }) {
           occupation: registerForm.occupation,
         }),
       });
-      setRegisterSuccess(`Account "${registerForm.login_name}" created! You can now log in.`);
+      setRegisterSuccess(`Account ${registerForm.login_name} created! You can now log in.`);
       setRegisterForm({
         login_name: "", password: "", confirm_password: "",
         first_name: "", last_name: "", location: "", description: "", occupation: "",
@@ -92,27 +85,23 @@ function LoginRegister({ onLogin }) {
   };
 
   return (
-    <Box className="login-register-container">
-      <Box className="login-register-card">
-        <Paper elevation={0} className="login-register-tabs-wrapper">
-          <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="fullWidth" className="login-register-tabs">
-            <Tab label="Sign In" icon={<LoginIcon fontSize="small" />} iconPosition="start" />
-            <Tab label="Register" icon={<PersonAdd fontSize="small" />} iconPosition="start" />
-          </Tabs>
-        </Paper>
+    <Box sx={{ maxWidth: 400, mx: "auto", mt: 8, p: 2 }}>
+      <Paper sx={{ p: 3 }}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="fullWidth">
+          <Tab label="Sign In" />
+          <Tab label="Register" />
+        </Tabs>
 
         <TabPanel value={tab} index={0}>
           <form onSubmit={handleLogin}>
-            <Box className="form-fields">
-              {loginError && <Alert severity="error" sx={{ mb: 2 }}>{loginError}</Alert>}
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
+              {loginError && <Alert severity="error">{loginError}</Alert>}
               <TextField label="Login Name" name="login_name" value={loginForm.login_name} onChange={handleLoginChange} fullWidth autoFocus required size="small" />
               <TextField
                 label="Password" name="password" type="password"
                 value={loginForm.password} onChange={handleLoginChange} fullWidth required size="small"
               />
-              <Button type="submit" variant="contained" fullWidth size="large" disabled={loginLoading} className="submit-btn"
-                startIcon={loginLoading ? <CircularProgress size={18} color="inherit" /> : <LoginIcon />}
-              >
+              <Button type="submit" variant="contained" fullWidth size="large" disabled={loginLoading}>
                 {loginLoading ? "Signing in..." : "Sign In"}
               </Button>
             </Box>
@@ -121,9 +110,9 @@ function LoginRegister({ onLogin }) {
 
         <TabPanel value={tab} index={1}>
           <form onSubmit={handleRegister}>
-            <Box className="form-fields">
-              {registerError && <Alert severity="error" sx={{ mb: 1 }}>{registerError}</Alert>}
-              {registerSuccess && <Alert severity="success" sx={{ mb: 1 }}>{registerSuccess}</Alert>}
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
+              {registerError && <Alert severity="error">{registerError}</Alert>}
+              {registerSuccess && <Alert severity="success">{registerSuccess}</Alert>}
 
               <TextField label="Login Name *" name="login_name" value={registerForm.login_name} onChange={handleRegisterChange} fullWidth size="small" />
               <TextField
@@ -137,7 +126,7 @@ function LoginRegister({ onLogin }) {
                 helperText={registerForm.confirm_password.length > 0 && registerForm.password !== registerForm.confirm_password ? "Passwords do not match" : ""}
               />
 
-              <Box sx={{ display: "flex", gap: 1 }}>
+              <Box sx={{ display: "flex", gap: 2 }}>
                 <TextField label="First Name *" name="first_name" value={registerForm.first_name} onChange={handleRegisterChange} size="small" sx={{ flex: 1 }} />
                 <TextField label="Last Name *" name="last_name" value={registerForm.last_name} onChange={handleRegisterChange} size="small" sx={{ flex: 1 }} />
               </Box>
@@ -145,15 +134,13 @@ function LoginRegister({ onLogin }) {
               <TextField label="Occupation" name="occupation" value={registerForm.occupation} onChange={handleRegisterChange} fullWidth size="small" />
               <TextField label="Description" name="description" value={registerForm.description} onChange={handleRegisterChange} fullWidth size="small" multiline rows={2} />
 
-              <Button type="submit" variant="contained" fullWidth size="large" disabled={registerLoading} className="submit-btn"
-                startIcon={registerLoading ? <CircularProgress size={18} color="inherit" /> : <PersonAdd />}
-              >
+              <Button type="submit" variant="contained" fullWidth size="large" disabled={registerLoading}>
                 {registerLoading ? "Creating Account..." : "Register Me"}
               </Button>
             </Box>
           </form>
         </TabPanel>
-      </Box>
+      </Paper>
     </Box>
   );
 }

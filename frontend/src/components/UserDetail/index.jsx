@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Button, Box, Grid, Typography } from "@mui/material";
-
 import "./styles.css";
 import { useParams, Link } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData";

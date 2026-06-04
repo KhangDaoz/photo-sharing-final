@@ -44,7 +44,6 @@ function TopBar({ user, setUser, advancedFeatures, onAdvancedFeaturesChange }) {
   else if (userMatch && userName) contextTitle = `Info of ${userName}`;
 
   const handleLogout = async () => {
-    try { await fetchModel("/admin/logout", { method: "POST" }); } catch { }
     localStorage.removeItem("authToken");
     localStorage.removeItem("authUser");
     setUser(null);
@@ -114,7 +113,6 @@ function TopBar({ user, setUser, advancedFeatures, onAdvancedFeaturesChange }) {
               <Typography variant="body1" color="inherit">Hi {user.first_name}!</Typography>
               <Button
                 color="inherit" variant="outlined" size="small"
-                startIcon={<CloudUpload />}
                 onClick={() => setUploadDialogOpen(true)}
                 sx={{ textTransform: "none" }}
               >

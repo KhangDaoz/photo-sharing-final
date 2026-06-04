@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  List, Divider, Typography, Grid, Avatar, Card, CardHeader,
-  CardMedia, CardContent, CardActions, TextField, Button, Box,
-  Alert, Collapse, IconButton, Tooltip,
-} from "@mui/material";
-import { ChatBubbleOutline, Send, AccessTime, ExpandMore, ExpandLess } from "@mui/icons-material";
-import "./styles.css";
+import { List, Divider, Typography, Grid, Avatar, Card, CardHeader, CardMedia, CardContent, TextField, Button, Box } from "@mui/material";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import fetchModel from "../../lib/fetchModelData";
 
@@ -15,58 +9,44 @@ function UserPhotos({ currentUser, advancedFeatures }) {
   const [user, setUser] = useState(null);
   const [photos, setPhotos] = useState([]);
   const [commentTexts, setCommentTexts] = useState({});
-  const [commentErrors, setCommentErrors] = useState({});
-  const [commentLoading, setCommentLoading] = useState({});
-  const [expandedComments, setExpandedComments] = useState({});
+  const photoIndex = photoIndexParam !== undefined ? Number(photoIndexParam) : 0;
+  const totalPhotos = photos.length;
 
-  const loadPhotosPage = async () => {
-    try {
-      const [userData, photosData] = await Promise.all([
-        fetchModel(`/user/${userId}`),
-        fetchModel(`/photos/photosOfUser/${userId}`),
-      ]);
-      setUser(userData);
-      setPhotos(photosData);
-    } catch {
-      setUser(null);
-      setPhotos([]);
-    }
-  };
-
-  useEffect(() => { loadPhotosPage(); }, [userId]); // eslint-disable-line
+  useEffect(() => {
+    const loadPhotosPage = async () => {
+      try {
+        const [userData, photosData] = await Promise.all([
+          fetchModel(`/user/${userId}`),
+          fetchModel(`/photos/photosOfUser/${userId}`),
+        ]);
+        setUser(userData);
+        setPhotos(photosData);
+      } catch {
+        setUser(null);
+        setPhotos([]);
+      }
+    };
+    loadPhotosPage();
+  }, [userId]);
 
   const handleCommentChange = (photoId, value) => {
     setCommentTexts((prev) => ({ ...prev, [photoId]: value }));
-    setCommentErrors((prev) => ({ ...prev, [photoId]: "" }));
   };
 
   const handleCommentSubmit = async (photoId) => {
     const commentText = commentTexts[photoId]?.trim();
     if (!commentText) {
-      setCommentErrors((prev) => ({ ...prev, [photoId]: "Comment cannot be empty." }));
       return;
     }
-    setCommentLoading((prev) => ({ ...prev, [photoId]: true }));
-    try {
-      const newComment = await fetchModel(`/photos/commentsOfPhoto/${photoId}`, {
-        method: "POST",
-        body: JSON.stringify({ comment: commentText }),
-      });
-      setPhotos((prev) =>
-        prev.map((p) => p._id === photoId ? { ...p, comments: [...(p.comments || []), newComment] } : p)
-      );
-      setCommentTexts((prev) => ({ ...prev, [photoId]: "" }));
-      setExpandedComments((prev) => ({ ...prev, [photoId]: true }));
-      window.dispatchEvent(new CustomEvent("updateCounts"));
-    } catch (err) {
-      setCommentErrors((prev) => ({ ...prev, [photoId]: err.message || "Failed to post comment." }));
-    } finally {
-      setCommentLoading((prev) => ({ ...prev, [photoId]: false }));
-    }
-  };
-
-  const toggleComments = (photoId) => {
-    setExpandedComments((prev) => ({ ...prev, [photoId]: !prev[photoId] }));
+    const newComment = await fetchModel(`/photos/commentsOfPhoto/${photoId}`, {
+      method: "POST",
+      body: JSON.stringify({ comment: commentText }),
+    });
+    setPhotos((prev) =>
+      prev.map((p) => p._id === photoId ? { ...p, comments: [...(p.comments || []), newComment] } : p)
+    );
+    setCommentTexts((prev) => ({ ...prev, [photoId]: "" }));
+    window.dispatchEvent(new CustomEvent("updateCounts"));
   };
 
   const formatDate = (dt) => {
@@ -77,115 +57,58 @@ function UserPhotos({ currentUser, advancedFeatures }) {
     } catch { return dt; }
   };
 
-  const getInitials = (firstName, lastName) => {
-    return ((firstName?.[0] || "") + (lastName?.[0] || "")).toUpperCase() || "?";
-  };
-
-  const getAvatarColor = (name) => {
-    const colors = ["#667eea", "#764ba2", "#f093fb", "#f5576c", "#4facfe", "#43e97b"];
-    return colors[(name?.charCodeAt(0) || 0) % colors.length];
-  };
-
-  const linkToAuthor = user ? (
-    <Link to={`/users/${user._id}`} style={{ textDecoration: "none", color: "inherit" }}>
-      <Typography variant="subtitle1" fontWeight={700}>{`${user.first_name} ${user.last_name}`}</Typography>
-    </Link>
-  ) : (
-    <Typography variant="body2">Loading...</Typography>
-  );
-
-  const photoIndex = photoIndexParam !== undefined ? Number(photoIndexParam) : 0;
-  const totalPhotos = photos.length;
-
-  const handleStepperNav = (newIndex) => navigate(`/photos/${userId}/${newIndex}`);
+  const handleStepperNav = (newIndex) => {
+    navigate(`/photos/${userId}/${newIndex}`);
+  }
 
   const renderPhotoCard = (photo) => {
-    const commentCount = photo.comments?.length || 0;
-    const isExpanded = expandedComments[photo._id];
-
     return (
       <Card variant="outlined">
         <CardHeader
-          avatar={<Avatar sx={{ bgcolor: getAvatarColor(user?.first_name) }}>{getInitials(user?.first_name, user?.last_name)}</Avatar>}
-          title={linkToAuthor}
-          subheader={
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-              <AccessTime sx={{ fontSize: 13, color: "text.secondary" }} />
-              <Typography variant="caption" color="textSecondary">{formatDate(photo.date_time)}</Typography>
-            </Box>
-          }
+          avatar={<Avatar style={{ backgroundColor: "#660070ff" }}>{user?.first_name?.[0] + user?.last_name?.[0]}</Avatar>}
+          component={Link}
+          to={`/users/${user._id}`}
+          title={`${user?.first_name} ${user?.last_name}`}
+          subheader={formatDate(photo.date_time)}
         />
         <CardMedia component="img" image={`http://localhost:5001/images/${photo.file_name}`} alt="Photo" sx={{ maxHeight: 400, objectFit: "cover" }} />
-        <CardActions>
-          <Button
-            size="small"
-            startIcon={<ChatBubbleOutline />}
-            onClick={() => toggleComments(photo._id)}
-            endIcon={isExpanded ? <ExpandLess /> : <ExpandMore />}
-            sx={{ textTransform: "none" }}
-          >
-            {commentCount} {commentCount === 1 ? "Comment" : "Comments"}
-          </Button>
-        </CardActions>
         <CardContent sx={{ pt: 0 }}>
-          <Collapse in={isExpanded}>
-            {commentCount > 0 ? (
-              <List disablePadding>
-                {photo.comments.map((c, idx) => (
-                  <Box key={c._id}>
-                    <Box sx={{ display: "flex", gap: 1.5, py: 1 }}>
-                      <Avatar sx={{ width: 32, height: 32, fontSize: 13, bgcolor: getAvatarColor(c.user?.first_name) }}>
-                        {getInitials(c.user?.first_name, c.user?.last_name)}
-                      </Avatar>
-                      <Box sx={{ flex: 1 }}>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                          <Link to={`/users/${c.user?._id}`} style={{ textDecoration: "none" }}>
-                            <Typography variant="subtitle2" fontWeight={600} color="primary">
-                              {`${c.user?.first_name || ""} ${c.user?.last_name || ""}`}
-                            </Typography>
-                          </Link>
-                          <Typography variant="caption" color="textSecondary">{formatDate(c.date_time)}</Typography>
-                        </Box>
-                        <Typography variant="body2">{c.comment}</Typography>
-                      </Box>
-                    </Box>
-                    {idx < commentCount - 1 && <Divider />}
-                  </Box>
-                ))}
-              </List>
-            ) : (
-              <Typography variant="body2" color="textSecondary" sx={{ py: 1, textAlign: "center" }}>
-                No comments yet. Be the first!
-              </Typography>
-            )}
-          </Collapse>
+          {photo.comments?.length > 0 ? (
+            <List disablePadding>
+              {photo.comments.map((c, idx) => (
+                <Box key={c._id} sx={{ py: 1 }}>
+                  <Typography variant="body2">
+                    <Link to={`/users/${c.user?._id}`}>
+                      <strong>{c.user?.first_name} {c.user?.last_name}</strong>
+                    </Link>{" "}
+                    <span style={{ color: "gray" }}>({formatDate(c.date_time)})</span>
+                  </Typography>
+                  <Typography variant="body2">{c.comment}</Typography>
+                  {idx < photo.comments.length - 1 && <Divider sx={{ mt: 1 }} />}
+                </Box>
+              ))}
+            </List>
+          ) : (
+            <Typography variant="body2" color="textSecondary" sx={{ py: 1 }}>
+              No comments.
+            </Typography>
+          )}
 
           {currentUser && (
-            <Box sx={{ mt: 1.5 }}>
-              <Divider sx={{ mb: 1.5 }} />
-              {commentErrors[photo._id] && <Alert severity="error" sx={{ mb: 1, py: 0 }}>{commentErrors[photo._id]}</Alert>}
-              <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
-                <Avatar sx={{ width: 32, height: 32, fontSize: 13, bgcolor: getAvatarColor(currentUser?.first_name), mt: 1 }}>
-                  {getInitials(currentUser?.first_name, currentUser?.last_name)}
-                </Avatar>
+            <Box sx={{ mt: 2 }}>
+              <Box sx={{ display: "flex", gap: 1 }}>
                 <TextField
                   placeholder="Write a comment..."
                   value={commentTexts[photo._id] || ""}
                   onChange={(e) => handleCommentChange(photo._id, e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleCommentSubmit(photo._id); } }}
-                  multiline maxRows={4} size="small" fullWidth variant="outlined"
+                  size="small" fullWidth variant="outlined"
                 />
-                <Tooltip title="Post comment (Enter)">
-                  <span>
-                    <IconButton
-                      color="primary"
-                      onClick={() => handleCommentSubmit(photo._id)}
-                      disabled={!commentTexts[photo._id]?.trim() || commentLoading[photo._id]}
-                    >
-                      <Send />
-                    </IconButton>
-                  </span>
-                </Tooltip>
+                <Button
+                  variant="contained"
+                  onClick={() => handleCommentSubmit(photo._id)}
+                >
+                  Send
+                </Button>
               </Box>
             </Box>
           )}

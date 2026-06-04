@@ -138,30 +138,34 @@ router.post('/new', verifyToken, uploadImages.single('file'), async (req, res) =
 
 router.get('/stats', verifyToken, async (req, res) => {
   try {
-    const photos = await Photo.find();
-    const photoCounts = {};
-    const commentCounts = {};
+    const photoCounts = await Photo.aggregate([
+      { $group: { _id: "$user_id", photoCount: { $sum: 1 } } },
+    ]);
 
-    photos.forEach(photo => {
-      const ownerId = photo.user_id.toString();
-      photoCounts[ownerId] = (photoCounts[ownerId] || 0) + 1;
-      if (photo.comments) { 
-        photo.comments.forEach(c => {
-          const authorId = c.user_id.toString();
-          commentCounts[authorId] = (commentCounts[authorId] || 0) + 1;
-        });
-      }
+    const commentCounts = await Photo.aggregate([
+      { $unwind: { path: "$comments", preserveNullAndEmptyArrays: false } },
+      { $group: { _id: "$comments.user_id", commentCount: { $sum: 1 } } },
+    ]);
+
+    const photoMap = {};
+    const commentMap = {};
+    photoCounts.forEach((p) => {
+      photoMap[p._id.toString()] = p.photoCount;
+    });
+    commentCounts.forEach((c) => {
+      commentMap[c._id.toString()] = c.commentCount;
     });
 
-    const allIds = new Set([...Object.keys(photoCounts), ...Object.keys(commentCounts)]);
-    const result = Array.from(allIds).map(id => ({
-      _id: id,
-      photo_count: photoCounts[id] || 0,
-      comment_count: commentCounts[id] || 0,
+    const users = await User.find({}).select("_id");
+    const stats = users.map((u) => ({
+      _id: u._id,
+      photo_count: photoMap[u._id.toString()] || 0,
+      comment_count: commentMap[u._id.toString()] || 0,
     }));
-    res.json(result);
+
+    res.json(stats);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to get stats' });
+    res.status(500).json({ message: 'Failed to get stats', error: error.message });
   }
 });
 
