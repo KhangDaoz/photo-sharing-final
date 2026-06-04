@@ -136,4 +136,59 @@ router.post('/new', verifyToken, uploadImages.single('file'), async (req, res) =
   }
 });
 
+router.get('/stats', verifyToken, async (req, res) => {
+  try {
+    const photos = await Photo.find();
+    const photoCounts = {};
+    const commentCounts = {};
+
+    photos.forEach(photo => {
+      const ownerId = photo.user_id.toString();
+      photoCounts[ownerId] = (photoCounts[ownerId] || 0) + 1;
+      if (photo.comments) { 
+        photo.comments.forEach(c => {
+          const authorId = c.user_id.toString();
+          commentCounts[authorId] = (commentCounts[authorId] || 0) + 1;
+        });
+      }
+    });
+
+    const allIds = new Set([...Object.keys(photoCounts), ...Object.keys(commentCounts)]);
+    const result = Array.from(allIds).map(id => ({
+      _id: id,
+      photo_count: photoCounts[id] || 0,
+      comment_count: commentCounts[id] || 0,
+    }));
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to get stats' });
+  }
+});
+
+router.get('/commentsOfUser/:id', verifyToken, async (req, res) => {
+  try {
+    const userId = req.params.id;
+    const photos = await Photo.find({ 'comments.user_id': new mongoose.Types.ObjectId(userId) });
+
+    const results = [];
+    photos.forEach(photo => {
+      photo.comments.forEach(c => {
+        if (c.user_id.toString() === userId) {
+          results.push({
+            _id: c._id,
+            comment: c.comment,
+            date_time: c.date_time,
+            photo_id: photo._id,
+            photo_file_name: photo.file_name,
+            photo_user_id: photo.user_id,
+          });
+        }
+      });
+    });
+    res.json(results);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to get comments for user' });
+  }
+});
+
 export default router;

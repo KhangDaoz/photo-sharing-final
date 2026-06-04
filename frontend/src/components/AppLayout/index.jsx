@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { Grid, Paper } from "@mui/material";
 import { Route, Routes, Navigate } from "react-router-dom";
 
@@ -8,6 +8,7 @@ import UserList from "../UserList";
 import UserPhotos from "../UserPhotos";
 import LoginRegister from "../LoginRegister";
 import ProtectedRoute from "../ProtectedRoute";
+import UserComments from "../UserComments";
 
 function AppLayout() {
   const [user, setUser] = useState(() => {
@@ -15,11 +16,22 @@ function AppLayout() {
     return storedUser ? JSON.parse(storedUser) : null;
   });
 
+  const [advancedFeatures, setAdvancedFeatures] = useState(false);
+  const handleToggleAdvanced = useCallback(
+    (e) => setAdvancedFeatures(e.target.checked),
+    []
+  );
+
   return (
     <div>
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <TopBar user={user} setUser={setUser} />
+          <TopBar
+            user={user}
+            setUser={setUser}
+            advancedFeatures={advancedFeatures}
+            onAdvancedFeaturesChange={handleToggleAdvanced}
+          />
         </Grid>
         <div className="main-topbar-buffer" />
 
@@ -68,7 +80,7 @@ function AppLayout() {
           />
 
           <Route
-            path="/photos/:userId"
+            path="/photos/:userId/:photoIndex?"
             element={
               <ProtectedRoute user={user}>
                 <Grid item sm={3}>
@@ -78,7 +90,28 @@ function AppLayout() {
                 </Grid>
                 <Grid item sm={9}>
                   <Paper className="main-grid-item">
-                    <UserPhotos currentUser={user} />
+                    <UserPhotos
+                      currentUser={user}
+                      advancedFeatures={advancedFeatures}
+                    />
+                  </Paper>
+                </Grid>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/comments/:userId"
+            element={
+              <ProtectedRoute user={user}>
+                <Grid item sm={3}>
+                  <Paper className="main-grid-item">
+                    <UserList />
+                  </Paper>
+                </Grid>
+                <Grid item sm={9}>
+                  <Paper className="main-grid-item">
+                    <UserComments />
                   </Paper>
                 </Grid>
               </ProtectedRoute>

@@ -1,4 +1,4 @@
-const API_BASE = "https://ndrkvt-5001.csb.app/api";
+const API_BASE = "http://localhost:5001/api";
 
 async function fetchModel(url, options = {}) {
   const token = localStorage.getItem("authToken");
