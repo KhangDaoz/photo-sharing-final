@@ -118,17 +118,17 @@ function UserPhotos({ currentUser, advancedFeatures, onUpdateCounts }) {
   };
 
   if (advancedFeatures && photos && photos.length > 0) {
-    const safeIndex = Math.max(0, Math.min(photoIndex, totalPhotos - 1));
-    const currentPhoto = photos[safeIndex];
+    const index = Math.max(0, Math.min(photoIndex, totalPhotos - 1));
+    const currentPhoto = photos[index];
     return (
       <Box sx={{ p: 2 }}>
         <Grid justifyContent="center" container spacing={3}>
           <Grid item xs={12} md={8}>
             {renderPhotoCard(currentPhoto)}
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 2 }}>
-              <Button variant="contained" disabled={safeIndex === 0} onClick={() => handleStepperNav(safeIndex - 1)}>Back</Button>
-              <Typography variant="body2" color="textSecondary">Photo {safeIndex + 1} of {totalPhotos}</Typography>
-              <Button variant="contained" disabled={safeIndex === totalPhotos - 1} onClick={() => handleStepperNav(safeIndex + 1)}>Next</Button>
+              <Button variant="contained" disabled={index === 0} onClick={() => handleStepperNav(index - 1)}>Back</Button>
+              <Typography variant="body2" color="textSecondary">Photo {index + 1} of {totalPhotos}</Typography>
+              <Button variant="contained" disabled={index === totalPhotos - 1} onClick={() => handleStepperNav(index + 1)}>Next</Button>
             </Box>
           </Grid>
         </Grid>
